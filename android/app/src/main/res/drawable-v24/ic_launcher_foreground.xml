@@ -1,0 +1,91 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportHeight="108"
+    android:viewportWidth="108">
+
+    <!-- ── Page shadow (soft, offset) ─────────────────── -->
+    <path
+        android:fillColor="#33000000"
+        android:pathData="M 30,24 Q 24,24 24,30 L 24,83 Q 24,89 30,89 L 70,89 Q 76,89 76,83 L 76,30 Q 76,24 70,24 Z"/>
+
+    <!-- ── Page body (white) ────────────────────────── -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 28,21 Q 22,21 22,27 L 22,81 Q 22,87 28,87 L 68,87 Q 74,87 74,81 L 74,27 Q 74,21 68,21 Z"/>
+
+    <!-- ── Header strip (vivid orange) ─────────────── -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M 22,27 Q 22,21 28,21 L 68,21 Q 74,21 74,27 L 74,37 L 22,37 Z"/>
+
+    <!-- ── Three header dots (white) ───────────────── -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 32,29 m -3,0 a 3,3 0 1 0 6,0 a 3,3 0 1 0 -6,0 Z"/>
+    <path
+        android:fillColor="#FFEDD5"
+        android:pathData="M 42,29 m -3,0 a 3,3 0 1 0 6,0 a 3,3 0 1 0 -6,0 Z"/>
+    <path
+        android:fillColor="#FED7AA"
+        android:pathData="M 52,29 m -3,0 a 3,3 0 1 0 6,0 a 3,3 0 1 0 -6,0 Z"/>
+
+    <!-- ── Content lines (pastel rainbow) ──────────── -->
+    <!-- Line 1: warm peach -->
+    <path
+        android:fillColor="#FFEDD5"
+        android:pathData="M 30,46 Q 29,46 29,48.5 Q 29,51 30,51 L 66,51 Q 67,51 67,48.5 Q 67,46 66,46 Z"/>
+    <!-- Line 2: soft lavender -->
+    <path
+        android:fillColor="#EDE9FE"
+        android:pathData="M 30,57 Q 29,57 29,59.5 Q 29,62 30,62 L 66,62 Q 67,62 67,59.5 Q 67,57 66,57 Z"/>
+    <!-- Line 3: sky blue (shorter) -->
+    <path
+        android:fillColor="#DBEAFE"
+        android:pathData="M 30,68 Q 29,68 29,70.5 Q 29,73 30,73 L 56,73 Q 57,73 57,70.5 Q 57,68 56,68 Z"/>
+
+    <!-- ── Folded dog-ear corner (top-right) ───────── -->
+    <path
+        android:fillColor="#FED7AA"
+        android:pathData="M 66,21 L 74,29 L 66,29 Z"/>
+    <path
+        android:fillColor="#EA580C"
+        android:pathData="M 66,21 Q 74,21 74,29 L 66,29 Z"/>
+
+    <!-- ── Golden pencil (diagonal, lower-right) ───── -->
+    <!-- Pencil body -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M 62,68 L 66,64 L 82,80 L 78,84 Z"/>
+    <!-- Dark band near tip -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M 78,84 L 82,80 L 80,78 L 76,82 Z"/>
+    <!-- Graphite tip -->
+    <path
+        android:fillColor="#4B5563"
+        android:pathData="M 76,82 L 80,78 L 83,81 Z"/>
+    <!-- Sharp tip point -->
+    <path
+        android:fillColor="#1F2937"
+        android:pathData="M 76,82 L 83,81 L 84,84.5 Z"/>
+    <!-- Pink eraser end -->
+    <path
+        android:fillColor="#FDA4AF"
+        android:pathData="M 62,68 L 66,64 L 63,61 L 59,65 Z"/>
+    <!-- Silver ferrule -->
+    <path
+        android:fillColor="#D1D5DB"
+        android:pathData="M 64,66 L 66,64 L 63,61 L 61,63 Z"/>
+
+    <!-- ── 4-pointed sparkle star (upper right) ────── -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M 83,28 L 84.5,31.5 L 88,33 L 84.5,34.5 L 83,38 L 81.5,34.5 L 78,33 L 81.5,31.5 Z"/>
+
+    <!-- ── Small sparkle (left of page) ────────────── -->
+    <path
+        android:fillColor="#A5B4FC"
+        android:pathData="M 15,54 L 16.2,57 L 19,58.2 L 16.2,59.4 L 15,62.4 L 13.8,59.4 L 11,58.2 L 13.8,57 Z"/>
+
+</vector>

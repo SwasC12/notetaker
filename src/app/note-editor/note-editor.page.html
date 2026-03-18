@@ -1,0 +1,154 @@
+<ion-header>
+  <ion-toolbar [style.--background]="color || null" [style.--color]="color ? '#333' : null">
+    <ion-buttons slot="start">
+      <ion-button (click)="cancel()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>
+      <span class="header-emoji" *ngIf="emoji">{{ emoji }}&nbsp;</span>{{ isNew ? 'New Note' : 'Edit Note' }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="pinned = !pinned" [title]="pinned ? 'Unpin' : 'Pin'">
+        <ion-icon slot="icon-only" [name]="pinned ? 'pin' : 'pin-outline'"
+          [style.color]="pinned ? '#f59e0b' : null"></ion-icon>
+      </ion-button>
+      <ion-button (click)="save()" strong>
+        <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [style.--background]="editorBg">
+  <!-- Hidden file input for image selection -->
+  <input #fileInput type="file" accept="image/*" multiple style="display:none"
+    (change)="onImageFileSelected($event)">
+
+  <div class="editor-wrap" [class.colored-bg]="!!color">
+    <input
+      class="title-input"
+      type="text"
+      placeholder="Title"
+      [(ngModel)]="title"
+      autocomplete="off"
+      [style.color]="textColorForBg(color)"
+    />
+    <textarea
+      class="content-input"
+      placeholder="Start writing…"
+      [(ngModel)]="content"
+      [style.color]="textColorForBg(color)"
+    ></textarea>
+
+    <!-- Images grid -->
+    <div class="images-grid" *ngIf="images.length > 0">
+      <div class="img-thumb" *ngFor="let img of images; let i = index">
+        <img [src]="img" alt="Note image" (click)="openLightbox(img, i)" />
+        <button class="img-remove" (click)="removeImage(i)" title="Remove image">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Lightbox overlay ───────────────────────────────── -->
+  <div class="lightbox" *ngIf="lightboxImage" (click)="closeLightbox()">
+    <button class="lightbox-close" (click)="closeLightbox()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+    <!-- Prev / next when multiple images -->
+    <button class="lightbox-nav lightbox-prev"
+      *ngIf="images.length > 1 && lightboxIndex > 0"
+      (click)="$event.stopPropagation(); lightboxPrev()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </button>
+    <img [src]="lightboxImage" class="lightbox-img" (click)="$event.stopPropagation()" />
+    <button class="lightbox-nav lightbox-next"
+      *ngIf="images.length > 1 && lightboxIndex < images.length - 1"
+      (click)="$event.stopPropagation(); lightboxNext()">
+      <ion-icon name="chevron-forward-outline"></ion-icon>
+    </button>
+    <div class="lightbox-counter" *ngIf="images.length > 1">
+      {{ lightboxIndex + 1 }} / {{ images.length }}
+    </div>
+  </div>
+</ion-content>
+
+<!-- ── Toolbar footer ──────────────────────────────────────── -->
+<ion-footer [style.background]="editorBg" class="editor-footer">
+
+  <!-- Row 1: colour swatches -->
+  <div class="swatches-row">
+    <button
+      class="swatch"
+      *ngFor="let c of colors"
+      [class.selected]="color === c.hex"
+      [class.swatch-clear]="!c.hex"
+      [style.background]="c.hex || null"
+      [title]="c.label"
+      (click)="color = c.hex">
+      <ion-icon *ngIf="color === c.hex" name="checkmark" class="swatch-check"></ion-icon>
+    </button>
+  </div>
+
+  <!-- Row 2: emoji picker -->
+  <div class="emoji-row">
+    <button
+      class="emoji-btn"
+      *ngFor="let e of emojis"
+      [class.selected]="emoji === e"
+      [class.emoji-none]="!e"
+      (click)="emoji = e"
+      [title]="e || 'No emoji'">
+      {{ e || '✕' }}
+    </button>
+  </div>
+
+  <!-- Row 3: extras (folder / photo / reminder) -->
+  <div class="extras-row">
+
+    <!-- Folder selector -->
+    <label class="extra-chip" [class.chip-active]="folderId" title="Select folder">
+      <ion-icon name="folder-outline"></ion-icon>
+      <span>{{ folderId ? getFolderName(folderId) : 'Folder' }}</span>
+      <select class="chip-select" [(ngModel)]="folderId">
+        <option value="">No folder</option>
+        <option *ngFor="let f of folders" [value]="f.id">{{ f.name }}</option>
+      </select>
+    </label>
+
+    <!-- Add photo -->
+    <button class="extra-chip" [class.chip-active]="images.length > 0" (click)="triggerImagePick()" title="Add photos">
+      <ion-icon name="image-outline"></ion-icon>
+      <span>{{ images.length > 0 ? images.length + (images.length === 1 ? ' photo' : ' photos') : 'Photo' }}</span>
+    </button>
+
+    <!-- Reminder -->
+    <label class="extra-chip reminder-chip" [class.chip-active]="reminderInput" title="Set reminder">
+      <ion-icon name="alarm-outline"></ion-icon>
+      <span>{{ reminderInput ? formatReminder() : 'Remind me' }}</span>
+      <input
+        class="chip-datetime"
+        type="datetime-local"
+        [(ngModel)]="reminderInput"
+        [min]="minReminderDate"
+      />
+    </label>
+    <button *ngIf="reminderInput" class="reminder-clear-btn" (click)="reminderInput = ''" title="Clear reminder">
+      <ion-icon name="close-circle-outline"></ion-icon>
+    </button>
+
+  </div>
+
+  <!-- Row 4: stats -->
+  <div class="editor-stats">
+    <span>{{ wordCount }} {{ wordCount === 1 ? 'word' : 'words' }}</span>
+    <span class="stats-sep">·</span>
+    <span>{{ charCount }} chars</span>
+    <span class="pin-badge" *ngIf="pinned">
+      <ion-icon name="pin"></ion-icon> Pinned
+    </span>
+  </div>
+
+</ion-footer>

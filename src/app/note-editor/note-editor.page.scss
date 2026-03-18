@@ -1,0 +1,353 @@
+.header-emoji { font-style: normal; }
+
+// ── Editor body ──────────────────────────────────────────────
+.editor-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 14px 18px 8px;
+}
+
+.title-input {
+  border: none;
+  outline: none;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
+  background: transparent;
+  padding: 6px 0 10px;
+  border-bottom: 1.5px solid rgba(var(--ion-color-medium-rgb), 0.25);
+  margin-bottom: 14px;
+  width: 100%;
+  font-family: inherit;
+}
+
+.content-input {
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  color: var(--ion-text-color);
+  background: transparent;
+  resize: none;
+  flex: 1;
+  line-height: 1.7;
+  width: 100%;
+  min-height: 55vh;
+  font-family: inherit;
+}
+
+
+// ── Images grid ──────────────────────────────────────────────
+.images-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 0 6px;
+}
+
+.img-thumb {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.15s;
+    &:active { transform: scale(0.95); }
+  }
+}
+
+// ── Lightbox ─────────────────────────────────────────────────
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.93);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lb-in 0.2s ease;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  z-index: 1;
+  ion-icon { font-size: 1.5rem; }
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  z-index: 1;
+  ion-icon { font-size: 1.4rem; }
+}
+
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+@keyframes lb-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.img-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+
+  ion-icon {
+    font-size: 1rem;
+    color: #fff;
+  }
+}
+
+// ── Footer ───────────────────────────────────────────────────
+.editor-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 6px 0 4px;
+  transition: background 0.25s;
+}
+
+// ── Colour swatches ──────────────────────────────────────────
+.swatches-row {
+  display: flex;
+  gap: 10px;
+  padding: 6px 14px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, border-color 0.15s;
+
+  &.selected {
+    border-color: var(--ion-color-primary);
+    transform: scale(1.25);
+  }
+
+  &.swatch-clear {
+    background: #f0f0f0;
+    border-style: dashed;
+
+    @media (prefers-color-scheme: dark) {
+      background: #333;
+    }
+  }
+}
+
+.swatch-check {
+  font-size: 0.8rem;
+  color: var(--ion-color-primary);
+}
+
+// ── Emoji row ────────────────────────────────────────────────
+.emoji-row {
+  display: flex;
+  gap: 4px;
+  padding: 4px 14px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.emoji-btn {
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, background 0.15s;
+
+  &:active { transform: scale(0.9); }
+
+  &.selected {
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    border-color: var(--ion-color-primary);
+    transform: scale(1.15);
+  }
+
+  &.emoji-none {
+    font-size: 0.7rem;
+    color: var(--ion-color-medium);
+    opacity: 0.6;
+  }
+}
+
+// ── Extras row (folder / photo / reminder) ───────────────────
+.extras-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.extra-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(var(--ion-color-medium-rgb), 0.35);
+  background: rgba(var(--ion-color-medium-rgb), 0.06);
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+
+  ion-icon { font-size: 1rem; }
+
+  &.chip-active {
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+  }
+}
+
+// The invisible select overlay on the folder chip
+.chip-select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+label.extra-chip { position: relative; }
+
+// The invisible datetime input overlay on the reminder chip
+.chip-datetime {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+.reminder-chip { position: relative; }
+
+.reminder-clear-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: var(--ion-color-medium);
+  flex-shrink: 0;
+
+  ion-icon { font-size: 1.1rem; }
+}
+
+// ── Stats bar ────────────────────────────────────────────────
+.editor-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 4px;
+  font-size: 0.72rem;
+  color: var(--ion-color-medium);
+}
+
+.stats-sep { opacity: 0.5; }
+
+.pin-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+
+  ion-icon { font-size: 0.75rem; }
+}

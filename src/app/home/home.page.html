@@ -1,0 +1,276 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Notes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="showSortOptions()" title="Sort">
+        <ion-icon slot="icon-only" name="funnel-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="showCreateFolderPrompt()" title="New folder">
+        <ion-icon slot="icon-only" name="folder-open-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="openNew()" title="New note">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p-toast position="bottom-center"></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- ── Loader ─────────────────────────────────────────── -->
+  <div class="loader-wrap" *ngIf="loading">
+    <div class="notebook">
+      <div class="notebook-spiral">
+        <span *ngFor="let i of [0,1,2,3,4,5]" class="spiral-ring"></span>
+      </div>
+      <div class="notebook-page">
+        <div class="nb-line" style="--i:0; width:70%"></div>
+        <div class="nb-line" style="--i:1; width:90%"></div>
+        <div class="nb-line" style="--i:2; width:55%"></div>
+        <div class="nb-line" style="--i:3; width:80%"></div>
+        <div class="nb-line" style="--i:4; width:65%"></div>
+        <div class="nb-line" style="--i:5; width:85%"></div>
+      </div>
+      <div class="pencil">
+        <div class="pencil-body"></div>
+        <div class="pencil-tip"></div>
+      </div>
+    </div>
+    <p class="loader-label">Loading your notes…</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- ── Search bar ──────────────────────────────────────── -->
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      [debounce]="150"
+      placeholder="Search notes…"
+      animated
+      class="search-bar">
+    </ion-searchbar>
+
+    <!-- ── Folder chips (also drag-drop targets) ──────────── -->
+    <div class="folder-bar" *ngIf="folders.length > 0">
+      <!-- "All" chip is a drop target to remove from folder -->
+      <button
+        class="folder-chip"
+        [class.active]="selectedFolderId === null"
+        [class.drag-over]="dragOverFolderId === '__all__'"
+        (click)="selectFolder(null)"
+        (dragover)="onFolderDragOver($event, '__all__')"
+        (dragleave)="onFolderDragLeave()"
+        (drop)="onFolderDrop($event, '__all__')">
+        <ion-icon name="documents-outline"></ion-icon>
+        All
+      </button>
+      <button
+        class="folder-chip"
+        *ngFor="let f of folders"
+        [class.active]="selectedFolderId === f.id"
+        [class.drag-over]="dragOverFolderId === f.id"
+        (click)="selectFolder(f.id)"
+        (dragover)="onFolderDragOver($event, f.id)"
+        (dragleave)="onFolderDragLeave()"
+        (drop)="onFolderDrop($event, f.id)">
+        <ion-icon name="folder-outline"></ion-icon>
+        {{ f.name }}
+        <span class="folder-options" (click)="showFolderOptions($event, f)">
+          <ion-icon name="ellipsis-vertical"></ion-icon>
+        </span>
+      </button>
+    </div>
+
+    <!-- ── Stats bar ──────────────────────────────────────── -->
+    <div class="stats-bar" *ngIf="notes.length > 0 && !searchQuery">
+      <span class="stat">
+        <ion-icon name="document-text-outline"></ion-icon>
+        {{ notes.length }} {{ notes.length === 1 ? 'note' : 'notes' }}
+      </span>
+      <span class="stat-dot">·</span>
+      <span class="stat">
+        <ion-icon name="pencil-outline"></ion-icon>
+        {{ totalWords }} {{ totalWords === 1 ? 'word' : 'words' }}
+      </span>
+      <span class="stat-dot" *ngIf="pinnedNotes.length > 0">·</span>
+      <span class="stat" *ngIf="pinnedNotes.length > 0">
+        <ion-icon name="pin-outline"></ion-icon>
+        {{ pinnedNotes.length }} pinned
+      </span>
+    </div>
+
+    <!-- ── Search result label ────────────────────────────── -->
+    <div class="search-info" *ngIf="searchQuery && filtered.length > 0">
+      {{ filtered.length }} result{{ filtered.length === 1 ? '' : 's' }} for
+      <strong>"{{ searchQuery }}"</strong>
+    </div>
+
+    <!-- ── Drag hint (shown while dragging) ───────────────── -->
+    <div class="drag-hint" *ngIf="draggedNote">
+      <ion-icon name="folder-outline"></ion-icon>
+      Drop onto a folder above to move
+    </div>
+
+    <!-- ── Pinned section ─────────────────────────────────── -->
+    <ng-container *ngIf="pinnedNotes.length > 0">
+      <div class="section-label">
+        <ion-icon name="pin"></ion-icon> Pinned
+      </div>
+      <div
+        class="note-card"
+        *ngFor="let note of pinnedNotes; let i = index"
+        [style.--idx]="i"
+        [style.background]="note.color || null"
+        [style.--note-fg]="textColorForBg(note.color)"
+        [class.has-color]="note.color"
+        draggable="true"
+        (dragstart)="onNoteDragStart($event, note)"
+        (dragend)="onNoteDragEnd($event)"
+        (pointerdown)="onCardPointerDown($event, note)"
+        (pointermove)="onCardPointerMove()"
+        (pointerup)="onCardPointerUp()"
+        (click)="openNote(note)">
+        <ng-container *ngTemplateOutlet="cardContent; context: { note: note }"></ng-container>
+      </div>
+    </ng-container>
+
+    <!-- ── Regular notes ──────────────────────────────────── -->
+    <ng-container *ngIf="regularNotes.length > 0">
+      <div class="section-label" *ngIf="pinnedNotes.length > 0">
+        <ion-icon name="documents-outline"></ion-icon> Others
+      </div>
+      <div
+        class="note-card"
+        *ngFor="let note of regularNotes; let i = index"
+        [style.--idx]="pinnedNotes.length + i"
+        [style.background]="note.color || null"
+        [style.--note-fg]="textColorForBg(note.color)"
+        [class.has-color]="note.color"
+        draggable="true"
+        (dragstart)="onNoteDragStart($event, note)"
+        (dragend)="onNoteDragEnd($event)"
+        (pointerdown)="onCardPointerDown($event, note)"
+        (pointermove)="onCardPointerMove()"
+        (pointerup)="onCardPointerUp()"
+        (click)="openNote(note)">
+        <ng-container *ngTemplateOutlet="cardContent; context: { note: note }"></ng-container>
+      </div>
+    </ng-container>
+
+    <!-- ── Empty states ───────────────────────────────────── -->
+    <div class="empty-state" *ngIf="notes.length === 0 && !archivedNotes.length">
+      <div class="empty-icon-wrap">
+        <ion-icon name="book-outline"></ion-icon>
+      </div>
+      <h3>Nothing here yet</h3>
+      <p>Tap the <strong>+</strong> button to create your first note</p>
+    </div>
+
+    <div class="empty-search" *ngIf="notes.length > 0 && filtered.length === 0 && searchQuery">
+      <ion-icon name="search-outline"></ion-icon>
+      <p>No notes matching</p>
+      <strong>"{{ searchQuery }}"</strong>
+      <ion-button fill="clear" size="small" (click)="searchQuery = ''">Clear search</ion-button>
+    </div>
+
+    <!-- ── Archive section ────────────────────────────────── -->
+    <div class="archive-toggle" *ngIf="archivedNotes.length > 0" (click)="showArchived = !showArchived">
+      <ion-icon [name]="showArchived ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
+      <ion-icon name="archive-outline"></ion-icon>
+      Archived ({{ archivedNotes.length }})
+    </div>
+
+    <ng-container *ngIf="showArchived">
+      <div
+        class="note-card archived-card"
+        *ngFor="let note of filteredArchived; let i = index"
+        [style.--idx]="i"
+        [style.background]="note.color || null"
+        [style.--note-fg]="textColorForBg(note.color)"
+        [class.has-color]="note.color"
+        (click)="openNote(note)">
+        <ng-container *ngTemplateOutlet="archivedCardContent; context: { note: note }"></ng-container>
+      </div>
+      <div class="empty-search" *ngIf="filteredArchived.length === 0 && searchQuery">
+        <p>No archived notes matching "{{ searchQuery }}"</p>
+      </div>
+    </ng-container>
+
+  </ng-container>
+
+  <!-- ── FAB ────────────────────────────────────────────── -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" *ngIf="!loading">
+    <ion-fab-button (click)="openNew()" color="primary">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+
+</ion-content>
+
+<!-- ── Normal card template ───────────────────────────────── -->
+<ng-template #cardContent let-note="note">
+  <div class="card-top">
+    <span class="note-emoji" *ngIf="note.emoji">{{ note.emoji }}</span>
+    <span class="note-title">{{ note.title }}</span>
+    <div class="card-actions">
+      <button class="action-btn pin-btn"
+        [class.pinned]="note.pinned"
+        (click)="togglePin($event, note)"
+        [title]="note.pinned ? 'Unpin' : 'Pin'">
+        <ion-icon [name]="note.pinned ? 'pin' : 'pin-outline'"></ion-icon>
+      </button>
+      <button class="action-btn archive-btn"
+        (click)="archiveNote($event, note)"
+        title="Archive">
+        <ion-icon name="archive-outline"></ion-icon>
+      </button>
+      <button class="action-btn delete-btn"
+        (click)="confirmDelete($event, note)"
+        title="Delete">
+        <ion-icon name="trash-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+  <!-- Image preview — clicking opens the note (no lightbox here) -->
+  <div class="card-img-preview" *ngIf="note.images?.length">
+    <img [src]="note.images[0]" alt="Note image" />
+    <span class="card-img-count" *ngIf="note.images.length > 1">+{{ note.images.length - 1 }}</span>
+  </div>
+  <p class="note-preview" *ngIf="note.content">{{ preview(note.content) }}</p>
+  <div class="card-footer">
+    <span class="note-date">{{ formatDate(note.updatedAt) }}</span>
+    <span class="folder-tag" *ngIf="note.folderId">
+      <ion-icon name="folder-outline"></ion-icon>
+      {{ getFolderName(note.folderId) }}
+    </span>
+    <span class="note-words" *ngIf="note.content">{{ wordCount(note.content) }}w</span>
+  </div>
+</ng-template>
+
+<!-- ── Archived card template ─────────────────────────────── -->
+<ng-template #archivedCardContent let-note="note">
+  <div class="card-top">
+    <span class="note-emoji" *ngIf="note.emoji">{{ note.emoji }}</span>
+    <span class="note-title">{{ note.title }}</span>
+    <div class="card-actions">
+      <button class="action-btn unarchive-btn"
+        (click)="unarchiveNote($event, note)"
+        title="Restore">
+        <ion-icon name="arrow-up-circle-outline"></ion-icon>
+      </button>
+      <button class="action-btn delete-btn"
+        (click)="confirmDelete($event, note)"
+        title="Delete">
+        <ion-icon name="trash-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+  <p class="note-preview" *ngIf="note.content">{{ preview(note.content) }}</p>
+  <div class="card-footer">
+    <span class="note-date">{{ formatDate(note.updatedAt) }}</span>
+    <span class="note-words" *ngIf="note.content">{{ wordCount(note.content) }}w</span>
+  </div>
+</ng-template>

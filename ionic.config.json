@@ -1,0 +1,7 @@
+{
+  "name": "notetaker",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

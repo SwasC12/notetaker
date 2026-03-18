@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportHeight="108"
+    android:viewportWidth="108">
+
+    <!-- Deep indigo base -->
+    <path
+        android:fillColor="#0F0C29"
+        android:pathData="M0,0h108v108h-108z"/>
+
+    <!-- Lighter top-left sweep for depth -->
+    <path
+        android:fillColor="#302B63"
+        android:pathData="M0,0 L108,0 L75,75 Q 38,92 0,62 Z"/>
+
+    <!-- Subtle bottom-right darker corner -->
+    <path
+        android:fillColor="#1A174E"
+        android:pathData="M108,108 L0,108 L22,44 Q 58,18 108,48 Z"/>
+
+    <!-- Soft glowing orb behind center (translucent indigo) -->
+    <path
+        android:fillColor="#3730A3"
+        android:pathData="M 54,54 m -34,0 a 34,34 0 1 0 68,0 a 34,34 0 1 0 -68,0 Z"/>
+
+</vector>
